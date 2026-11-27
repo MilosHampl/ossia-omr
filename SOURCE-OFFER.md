@@ -12,6 +12,12 @@ You may obtain the complete corresponding source code of this service, including
 
     https://github.com/MilosHampl/ossia-omr
 
+Deployed versions (newest first):
+
+| Deployed | Service revision | Image | Source in this repository |
+|---|---|---|---|
+| 2026-11-27 | ossia-omr-00002-6t8 | omr:agpl-e9b73503 | commit 70466cc (initial commit) |
+
 The web app that calls this service is a separate program talking to it over HTTP with JSON and signed URLs; it contains no homr or
 Audiveris code or weights and never sends them to a browser. The licence texts and notices of every component are in `LICENSE` and
 `NOTICE.md`, shipped in this image under `/app/licences/`.

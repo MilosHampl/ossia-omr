@@ -1,0 +1,39 @@
+[project]
+name = "omr-engine"
+version = "0.1.0"
+description = "Image OMR engine (sheet-music images to MusicXML), as built for ossia: one page image in, MusicXML + per-bar confidence out (CLI, JSON lines)."
+requires-python = ">=3.12,<3.14"
+license = { text = "AGPL-3.0-only" }
+dependencies = [
+  "numpy>=2.0",
+  "opencv-python-headless>=4.9",
+  "pillow>=10.4",
+  "onnxruntime>=1.18",
+  "pillow-heif>=0.18",
+]
+
+[project.optional-dependencies]
+# MIT engine (commercialOk). onnxruntime-gpu is overridden away below (plain onnxruntime on macOS).
+oemer = ["oemer==0.1.8", "scipy", "scikit-learn", "matplotlib"]
+# AGPL-3.0 engine: personal use only, run as a subprocess. Kept out of the default install.
+homr = ["homr==0.7.0"]
+# The cloud service (services/omr/server): HTTP API + PDF rasterising. Used only inside the Docker image.
+server = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.9", "pypdfium2>=4.30"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+omr = "omr_engine.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/omr_engine", "src/omr_server"]
+
+[tool.uv]
+override-dependencies = ["onnxruntime-gpu ; python_version < '0'"]
+
+[tool.pytest.ini_options]
+markers = ["engine: needs installed engine weights; runs only with OMR_INTEGRATION=1"]
+testpaths = ["tests"]

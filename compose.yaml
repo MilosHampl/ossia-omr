@@ -1,0 +1,24 @@
+# Local cloud-service run (CPU). `docker compose -f services/omr/compose.yaml up --build`
+# GPU: build the gpu image (see Dockerfile) and run it on a host with the NVIDIA container toolkit (`docker run --gpus all`).
+services:
+  omr:
+    build:
+      context: .
+    image: ossia-omr:cpu
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      OMR_API_KEY: "${OMR_API_KEY:-dev-key}"
+      OMR_MAX_PAGES: "40"
+      OMR_REGION: "local"
+    # documents never touch a volume: job files live in the container's tmpfs and are wiped when a job ends
+    tmpfs:
+      - /tmp:size=2g
+    read_only: false
+    mem_limit: 6g
+    cpus: 4
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
